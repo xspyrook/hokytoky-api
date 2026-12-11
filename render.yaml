@@ -1,0 +1,24 @@
+# One-click free deploy on Render: New + > Blueprint > pick this repo.
+# NO keys required to deploy. LIVEKIT_API_KEY / LIVEKIT_API_SECRET are OPTIONAL:
+# without them the backend still boots and register/login/friends/groups work;
+# only voice-token minting returns 503 until you add them later in Render > hokytoky-api > Environment.
+# Free-tier note: without DATABASE_URL, data is stored in embedded PGlite and may be wiped
+# when Render restarts/spins the service. Set a free Neon/Supabase DATABASE_URL to keep accounts.
+services:
+  - type: web
+    name: hokytoky-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: LIVEKIT_PUBLIC_URL
+        value: wss://hokytoky-fp8n6xuz.livekit.cloud
+      # Optional — empty means voice tokens disabled, no prompt at deploy time.
+      - key: LIVEKIT_API_KEY
+        value: ""
+      - key: LIVEKIT_API_SECRET
+        value: ""
